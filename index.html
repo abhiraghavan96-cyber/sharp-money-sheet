@@ -8,80 +8,99 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0B1019" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F3F1EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#142A66" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#142A66" media="(prefers-color-scheme: light)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sharp Sheet">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <title>Sharp Money Sheet</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Big+Shoulders:opsz,wght@10..72,500..900&display=swap">
 <style>
-/* Layout: a night-desk betting sheet. Header + slate picker, a gold-framed best bet, then game tickets with expandable reads; Record and Method as sibling views */
+/* Starry Night x sports page x minimalism. One painted thing (the masthead sky); everything under it is quiet night blue,
+   and star yellow only marks what you can act on: the best bet, the current tab, the main button.
+   Dark = Starry Night. Light = Almond Blossom (pale turquoise sky, ink-blue type). */
 :root {
-  --bg: #0B1019; --panel: #121A26; --panel-2: #172131; --ink: #EEF1F5; --muted: #8F9BAD; --line: #233044;
-  --gold: #D6B36A; --gold-soft: rgba(214,179,106,.12); --sharp: #6EA8FE; --sharp-soft: rgba(110,168,254,.14);
-  --public: #F2A65A; --public-soft: rgba(242,166,90,.14); --good: #5BC88E; --good-soft: rgba(91,200,142,.14); --bad: #F07B7B; --warn: #E8C25A;
-  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --bg: #0E1B3F; --panel: #13244D; --panel-2: #192D5C; --ink: #F2EBD7; --muted: #A2B2D2; --line: #26396A;
+  --gold: #F2C14E; --gold-soft: rgba(242,193,78,.13); --on-gold: #0E1B3F; --sharp: #92BCF4; --sharp-soft: rgba(146,188,244,.15);
+  --public: #F2955A; --public-soft: rgba(242,149,90,.15); --good: #8BD09F; --good-soft: rgba(139,208,159,.14); --bad: #F3826F; --warn: #F2C14E;
+  --mast-fade: #0E1B3F;
+  --f-display: "Big Shoulders", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: var(--f-body);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-  --bg: #F3F1EC; --panel: #FFFFFF; --panel-2: #F7F5F0; --ink: #121823; --muted: #5E6878; --line: #DEDAD0;
-  --gold: #8E6C1F; --gold-soft: rgba(142,108,31,.10); --sharp: #1D5BB8; --sharp-soft: rgba(29,91,184,.10);
-  --public: #B4590D; --public-soft: rgba(180,89,13,.10); --good: #237A4B; --good-soft: rgba(35,122,75,.10); --bad: #B33A3A; --warn: #8A6A0B; color-scheme: light } }
+  --bg: #DDECE8; --panel: #F7FBF9; --panel-2: #EBF4F1; --ink: #12244A; --muted: #4C6070; --line: #BED6D0;
+  --gold: #9A6500; --gold-soft: rgba(242,193,78,.24); --on-gold: #FFFFFF; --sharp: #1E4E9E; --sharp-soft: rgba(30,78,158,.10);
+  --public: #AE4E19; --public-soft: rgba(174,78,25,.10); --good: #27744A; --good-soft: rgba(39,116,74,.12); --bad: #AE3727; --warn: #8A5D00;
+  --mast-fade: transparent; color-scheme: light } }
 :root[data-theme="light"] {
-  --bg: #F3F1EC; --panel: #FFFFFF; --panel-2: #F7F5F0; --ink: #121823; --muted: #5E6878; --line: #DEDAD0;
-  --gold: #8E6C1F; --gold-soft: rgba(142,108,31,.10); --sharp: #1D5BB8; --sharp-soft: rgba(29,91,184,.10);
-  --public: #B4590D; --public-soft: rgba(180,89,13,.10); --good: #237A4B; --good-soft: rgba(35,122,75,.10); --bad: #B33A3A; --warn: #8A6A0B; color-scheme: light }
+  --bg: #DDECE8; --panel: #F7FBF9; --panel-2: #EBF4F1; --ink: #12244A; --muted: #4C6070; --line: #BED6D0;
+  --gold: #9A6500; --gold-soft: rgba(242,193,78,.24); --on-gold: #FFFFFF; --sharp: #1E4E9E; --sharp-soft: rgba(30,78,158,.10);
+  --public: #AE4E19; --public-soft: rgba(174,78,25,.10); --good: #27744A; --good-soft: rgba(39,116,74,.12); --bad: #AE3727; --warn: #8A5D00;
+  --mast-fade: transparent; color-scheme: light }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 920px; margin: 0 auto; padding-block: 18px 56px;
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 6px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 22px; }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: .015em; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: .01em; font-optical-sizing: auto; }
 p { margin: 0; }
-.label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .muted { color: var(--muted); }
 button { font: inherit; color: inherit; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 a { color: var(--sharp); }
 
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 12px; }
-.mark { width: 38px; height: 38px; border-radius: 9px; border: 1.5px solid var(--gold); display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; color: var(--gold); font-size: 17px; letter-spacing: .04em; }
-.brand h1 { font-size: 30px; line-height: 1; text-transform: uppercase; }
-.brand small { display: block; font-size: 12px; color: var(--muted); letter-spacing: .02em; margin-top: 3px; }
-.views { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-.views button { background: none; border: 0; border-radius: 7px; padding: 6px 12px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); }
-.views button[aria-current="page"] { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.views::-webkit-scrollbar { display: none; }
-.views button { white-space: nowrap; flex: none; }
+/* masthead: the one painted thing */
+.mast { position: relative; height: calc(clamp(156px, 24vw, 224px) + env(safe-area-inset-top, 0px)); background: #142A66; overflow: hidden; isolation: isolate; }
+.mast canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -2; }
+.mast::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--mast-fade) 0%, rgba(14,27,63,.55) 22%, rgba(14,27,63,0) 62%); }
+.mast-in { max-width: 920px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); color: #F6EFDB; }
+.mast h1 { font-size: clamp(44px, 8.4vw, 76px); font-weight: 800; line-height: .86; letter-spacing: 0; text-shadow: 0 2px 18px rgba(8,16,42,.55); }
+.mast p { font-size: 14px; color: rgba(246,239,219,.82); text-shadow: 0 1px 8px rgba(8,16,42,.7); }
+
+/* tabs: a rail under the sky on wide screens, a thumb bar on phones */
+.views { position: sticky; top: 0; z-index: 20; display: flex; gap: 26px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 0 2px; }
+.views button { position: relative; background: none; border: 0; padding: 14px 0 12px; cursor: pointer; color: var(--muted); font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1; letter-spacing: .01em; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.views button svg { width: 19px; height: 19px; flex: none; }
+.views button .short { display: none; }
+.views button:hover { color: var(--ink); }
+.views button[aria-current="page"] { color: var(--ink); }
+.views button[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--gold); }
+.views button[aria-current="page"] svg { color: var(--gold); }
 
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
-.dates { display: flex; flex-wrap: wrap; gap: 8px; }
-.dates button { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 12px; cursor: pointer; text-align: left; line-height: 1.2; }
-.dates button small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-.dates button[aria-pressed="true"] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-.fresh { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.toolbar { min-width: 0; }
+.toolbar > .dates { flex: 1 1 100%; }
+.dates { contain: inline-size; min-width: 0; display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 2px 1px 4px; margin: 0 -1px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.dates::-webkit-scrollbar { display: none; }
+.dates button { flex: none; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 8px 13px 7px; cursor: pointer; text-align: left; line-height: 1.15; min-height: 48px;
+  font-family: var(--f-display); font-weight: 700; font-size: 19px; }
+.dates button small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.dates button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
+.fresh { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .fresh b { color: var(--ink); font-weight: 600; }
 
 /* best bet */
-.best { position: relative; background: linear-gradient(180deg, var(--gold-soft), transparent 60%), var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 20px; display: grid; gap: 18px; }
+.best { position: relative; background: var(--panel); border: 1px solid var(--gold); border-radius: 6px; padding: 26px 24px 24px; display: grid; gap: 20px;
+  box-shadow: inset 0 0 0 7px var(--panel), inset 0 0 0 8px var(--gold-soft), 0 18px 40px -24px rgba(0,0,0,.6); }
 .best-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .eyebrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.eyebrow .tag { font-family: var(--f-display); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-size: 15px; }
-.pick { font-family: var(--f-display); font-weight: 700; font-size: clamp(40px, 9vw, 60px); line-height: .95; margin-top: 6px; }
-.pick-sub { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.eyebrow .tag { font-family: var(--f-display); font-weight: 800; color: var(--gold); font-size: 22px; line-height: 1; margin-right: 4px; }
+.pick { font-family: var(--f-display); font-weight: 800; font-size: clamp(48px, 11vw, 80px); line-height: .88; margin-top: 10px; letter-spacing: -.005em; }
+.pick-sub { color: var(--muted); margin-top: 10px; font-size: 14.5px; max-width: 60ch; }
 .dial { width: 108px; height: 108px; flex: none; }
 .dial text { font-family: var(--f-mono); }
 .case { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
@@ -93,51 +112,53 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .sig .track i.sit { background: var(--gold); }
 .sig .pts { font-family: var(--f-mono); text-align: right; font-size: 12.5px; }
 .sig .track i.neg { background: var(--bad); opacity: .75; }
-.edge { width: 108px; flex: none; text-align: center; border: 1px solid var(--line); border-radius: 14px; padding: 14px 6px 12px; display: grid; gap: 3px; align-content: center; }
-.edge .v { font-family: var(--f-mono); font-size: 25px; font-weight: 600; line-height: 1.1; }
+.edge { width: 112px; flex: none; text-align: center; background: var(--panel-2); border-radius: 50%; aspect-ratio: 1; padding: 8px; display: grid; gap: 0; align-content: center; }
+.edge .v { font-family: var(--f-display); font-size: 36px; font-weight: 800; line-height: 1; }
 .edge .v.pos { color: var(--good); } .edge .v.neg { color: var(--bad); }
-.edge .l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.edge .l { font-size: 12px; color: var(--muted); }
 .fairline { font-size: 13.5px; display: grid; gap: 4px; }
 .fairline b { font-family: var(--f-mono); font-weight: 600; }
 .timing { font-size: 13px; color: var(--muted); }
 .why { display: grid; gap: 8px; font-size: 14px; }
 .why li { margin-left: 18px; }
 .why ul { margin: 0; padding: 0; display: grid; gap: 6px; }
-.read { border-left: 2px solid var(--gold); padding: 2px 0 2px 14px; display: grid; gap: 6px; font-size: 14.5px; }
+.read { border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; display: grid; gap: 6px; font-size: 15px; }
 .read .watch { font-size: 13px; color: var(--muted); }
 .pricebox { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-.venue { border: 1px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.venue { border: 1px solid transparent; background: var(--panel-2); border-radius: 12px; padding: 11px 13px; display: grid; gap: 2px; }
 .venue.win { border-color: var(--good); background: var(--good-soft); }
-.venue .v { font-family: var(--f-mono); font-weight: 600; font-size: 18px; }
+.venue .v { font-family: var(--f-display); font-weight: 700; font-size: 24px; line-height: 1.05; }
 .venue .d { font-size: 12.5px; color: var(--muted); }
 .radar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
-.pass { background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 6px; }
+.pass { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: grid; gap: 8px; }
+.pass h3 { font-weight: 800; line-height: .9; }
 
 /* games */
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
-.section-head h2 { font-size: 26px; text-transform: uppercase; }
-.filters { display: flex; gap: 6px; flex-wrap: wrap; }
-.filters button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; color: var(--muted); }
-.filters button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+.section-head h2 { font-size: 34px; font-weight: 800; line-height: 1; }
+.filters { display: flex; gap: 2px; flex-wrap: wrap; background: var(--panel); border-radius: 12px; padding: 3px; }
+.filters button { border: 0; background: none; border-radius: 9px; padding: 7px 12px; min-height: 36px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { color: var(--on-gold); background: var(--gold); }
 .games { display: flex; flex-direction: column; gap: 12px; }
-.game { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.game { background: var(--panel); border: 1px solid transparent; border-radius: 16px; overflow: hidden; }
 .game.is-best { border-color: var(--gold); }
-.g-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 12px 16px; flex-wrap: wrap; }
-.g-head h3 { font-size: 21px; line-height: 1.15; font-weight: 600; }
+.g-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 14px 16px 12px; flex-wrap: wrap; }
+.g-head h3 { font-size: 25px; line-height: 1.05; font-weight: 700; }
 .g-head h3 .at { color: var(--muted); margin: 0 6px; font-weight: 500; }
-.g-head h3 .rec { white-space: nowrap; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 5px; letter-spacing: 0; }
-.g-meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12.5px; white-space: nowrap; flex-wrap: wrap; }
-.lg { font-family: var(--f-mono); font-size: 11px; font-weight: 600; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.g-head h3 .rec { white-space: nowrap; font-family: var(--f-body); font-size: 12.5px; color: var(--muted); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+.g-meta { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; white-space: nowrap; flex-wrap: wrap; }
+.lg { font-family: var(--f-display); font-size: 15px; font-weight: 800; color: var(--gold); letter-spacing: .02em; }
 .mkt { padding: 10px 16px 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
 .mkt-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
 .mkt-info .name { font-weight: 600; font-size: 14px; }
 .mkt-info .move { color: var(--muted); }
 .mkt-info .move b { color: var(--ink); font-weight: 600; }
 .row, .row-h { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, .9fr)) 60px; gap: 8px; align-items: center; }
-.row-h { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+.row-h { font-size: 12px; font-weight: 500; color: var(--muted); padding-top: 4px; }
 .row-h span:not(:first-child), .row span:not(:first-child) { text-align: right; }
-.row { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; padding: 6px 0; border-top: 1px dashed var(--line); }
-.row .side { font-family: var(--f-body); font-weight: 500; font-size: 14px; min-width: 0; }
+.row { font-family: var(--f-mono); font-size: 14px; font-variant-numeric: tabular-nums; padding: 8px 0; border-top: 1px solid var(--line); }
+.row .side { font-family: var(--f-body); font-weight: 600; font-size: 14.5px; min-width: 0; }
 .row .sc { font-weight: 600; }
 .row .sc.hi { color: var(--gold); }
 .row .sc.neg { color: var(--muted); font-weight: 400; }
@@ -152,29 +173,29 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .chip.news { color: var(--warn); border-color: var(--warn); }
 .chip.gold { color: var(--gold); border-color: var(--gold); }
 details.more { border-top: 1px solid var(--line); }
-details.more summary { cursor: pointer; padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--gold); list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.more summary { cursor: pointer; padding: 13px 16px; min-height: 46px; font-size: 14px; font-weight: 600; color: var(--sharp); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 details.more summary::-webkit-details-marker { display: none; }
-details.more summary::after { content: "+"; font-family: var(--f-mono); }
+details.more summary::after { content: "+"; font-family: var(--f-display); font-size: 22px; font-weight: 700; line-height: 1; }
 details.more[open] summary::after { content: "−"; }
 .more-body { padding: 0 16px 14px; display: grid; gap: 12px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 13px; }
-.fact { background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; display: grid; gap: 3px; }
+.fact { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 3px; }
 .fact b { font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
-.note { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 16px; color: var(--muted); }
+.note { background: var(--panel); border-left: 3px solid var(--gold); border-radius: 4px 12px 12px 4px; padding: 14px 16px; color: var(--muted); }
 
 /* record */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 3px; }
-.tile .v { font-family: var(--f-mono); font-weight: 600; font-size: 24px; line-height: 1.15; }
+.tile { background: var(--panel); border-radius: 14px; padding: 14px; display: grid; gap: 2px; }
+.tile .v { font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 1; }
 .tile .d { font-size: 12px; color: var(--muted); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
-.card h3 { font-size: 20px; }
+.card { background: var(--panel); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.card h3 { font-size: 26px; font-weight: 800; line-height: 1; }
 .bar { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .bar i { display: block; height: 100%; background: var(--gold); }
 .tbl-wrap { overflow-x: auto; }
 table.log { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.log th { text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.log th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 table.log td { padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 table.log .n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
 .res-W { color: var(--good); font-weight: 600; } .res-L { color: var(--bad); font-weight: 600; }
@@ -184,36 +205,36 @@ table.log .n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; t
 .method p, .method li { max-width: 70ch; }
 .method ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .weights { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-.weights div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
+.weights div { background: var(--panel); border-radius: 14px; padding: 14px; display: grid; gap: 4px; }
 .weights .w { font-family: var(--f-mono); font-weight: 600; font-size: 19px; color: var(--sharp); }
 .weights .w.sit { color: var(--gold); }
 .weights .t { font-weight: 600; }
 .weights .d { font-size: 13px; color: var(--muted); }
 .fine { font-size: 12.5px; color: var(--muted); }
-footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
-.install { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; border: 1px solid var(--gold); background: var(--gold-soft); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; max-width: 70ch; }
+.install { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; background: var(--gold-soft); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
 .install b { font-weight: 600; }
 .install .grow { flex: 1 1 220px; }
-.install button { font: inherit; font-size: 13px; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--gold); background: var(--gold); color: var(--bg); font-weight: 600; }
+.install button { font: inherit; font-size: 14px; border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer; border: 1px solid var(--gold); background: var(--gold); color: var(--on-gold); font-weight: 700; }
 .install button.x { background: none; color: var(--muted); border-color: var(--line); font-weight: 400; }
 .offline { font-size: 12.5px; color: var(--warn); }
 
 /* test a bet */
 .ask { display: grid; gap: 8px; }
 .ask-row { display: flex; gap: 8px; }
-.ask-row input { flex: 1 1 0; width: 0; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+.ask-row input { flex: 1 1 0; width: 0; min-width: 0; font: inherit; font-size: 17px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .ask-row input:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
-.ask-row button { border: 1px solid var(--gold); background: var(--gold); color: var(--bg); font-weight: 700; border-radius: 10px; padding: 0 16px; cursor: pointer; white-space: nowrap; }
+.ask-row button { border: 1px solid var(--gold); background: var(--gold); color: var(--on-gold); font-family: var(--f-display); font-weight: 800; font-size: 20px; border-radius: 14px; padding: 0 20px; cursor: pointer; white-space: nowrap; }
 .ask-ex { display: flex; flex-wrap: wrap; gap: 6px; }
-.ask-ex .chip { background: var(--panel); cursor: pointer; font-size: 12.5px; padding: 4px 10px; }
+.ask-ex .chip { background: var(--panel); cursor: pointer; font-size: 13px; padding: 6px 12px; min-height: 32px; }
 .ask-ex .chip:hover { color: var(--ink); border-color: var(--muted); }
 .sim-top { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center; }
 .dots { width: 150px; height: 150px; }
 .dots .hit { fill: var(--gold); } .dots .push { fill: var(--muted); } .dots .miss { fill: none; stroke: var(--line); stroke-width: 1.4; }
 .sim-num { display: grid; gap: 6px; }
-.sim-num .big { font-size: 56px; font-weight: 600; line-height: 1; color: var(--gold); }
+.sim-num .big { font-family: var(--f-display); font-size: 72px; font-weight: 800; line-height: .9; color: var(--gold); }
 .sim-num .of { font-size: 15px; font-weight: 600; }
-.verdict { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.verdict { font-family: var(--f-display); font-size: 22px; font-weight: 800; line-height: 1; color: var(--muted); }
 .verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); }
 .hist { width: 100%; height: 120px; display: block; }
 .hist .hit { fill: var(--gold); opacity: .85; } .hist .miss { fill: var(--line); } .hist .push { fill: var(--muted); }
@@ -225,7 +246,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line)
 .legs li span + span { margin-left: 8px; font-size: 12.5px; }
 .recform { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-top: 1px dashed var(--line); padding-top: 12px; font-size: 13.5px; }
 .recform input { font: inherit; width: 84px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-left: 4px; }
-.recform button, .trade-tools button, .filebtn { border: 1px solid var(--gold); color: var(--gold); background: none; border-radius: 9px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+.recform button, .trade-tools button, .filebtn { border: 1px solid var(--gold); color: var(--gold); background: none; border-radius: 10px; padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; font-size: 14px; }
 .saved { color: var(--good); font-size: 13px; font-weight: 600; }
 .pos { color: var(--good); } .neg { color: var(--bad); }
 .trade-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -239,11 +260,28 @@ td.acts button { border: 1px solid var(--line); background: var(--panel-2); bord
 .advice { margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; border-left: 3px solid var(--gold); padding-left: 10px; }
 .chip.addleg { cursor: pointer; border-style: dashed; }
 .slip .legs li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.best-test { justify-self: start; border: 1px solid var(--gold); color: var(--gold); background: none; border-radius: 9px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+.best-test { justify-self: start; border: 0; color: var(--on-gold); background: var(--gold); border-radius: 12px; padding: 11px 18px; min-height: 44px; font-family: var(--f-display); font-weight: 800; font-size: 20px; line-height: 1; cursor: pointer; }
 
 @media (max-width: 640px) {
-  .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-  .views button { padding: 7px 4px; font-size: 13.5px; }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .views { position: fixed; top: auto; bottom: 0; left: 0; right: 0; gap: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: color-mix(in srgb, var(--panel) 94%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); border-bottom: 0; padding: 0 4px env(safe-area-inset-bottom, 0px); box-shadow: 0 -10px 30px -18px rgba(0,0,0,.6); }
+  .views button { flex-direction: column; justify-content: center; gap: 4px; padding: 9px 0 8px; min-height: 60px; font-family: var(--f-body); font-weight: 600; font-size: 11.5px; letter-spacing: 0; }
+  .views button svg { width: 23px; height: 23px; }
+  .views:has(#v-method) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .views button .long { display: none; }
+  .views button .short { display: inline; }
+  .views button[aria-current="page"]::after { top: -1px; bottom: auto; left: 28%; right: 28%; border-radius: 0 0 3px 3px; }
+  .mast-in { padding-bottom: 14px; }
+  .mast p { font-size: 13px; }
+  .g-head h3 { font-size: 22px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; contain: inline-size; min-width: 0; width: 100%; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: none; padding: 7px 10px; font-size: 13px; }
+  .best { padding: 22px 18px 20px; }
+  .edge { width: 92px; }
+  .edge .v { font-size: 30px; }
   .sim-top { grid-template-columns: 1fr; justify-items: start; }
   .ask-row button { padding: 0 12px; }
   .row-h { display: none; }
@@ -259,18 +297,18 @@ td.acts button { border: 1px solid var(--line); background: var(--panel-2); bord
 @media (prefers-reduced-motion: no-preference) { .sig .track i, .bar i { transition: width .5s ease; } }
 </style>
 
+<header class="mast">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="mast-in"><h1>Sharp Money Sheet</h1><p>NBA and NFL, paper-traded until the record earns real money</p></div>
+</header>
 <div class="wrap">
-  <header>
-    <div class="brand"><div class="mark" aria-hidden="true">SM</div><div><h1>Sharp Money Sheet</h1><small>NFL · NBA · paper trading until the record earns it</small></div></div>
-    <nav class="views" aria-label="Views">
-      <button type="button" id="v-slate" data-view="slate">Slate</button>
-      <button type="button" id="v-college" data-view="college">College</button>
-      <button type="button" id="v-test" data-view="test">Test a bet</button>
-      <button type="button" id="v-trades" data-view="trades">My trades</button>
-      <button type="button" id="v-record" data-view="record">Record</button>
-      <button type="button" id="v-method" data-view="method">Method</button>
-    </nav>
-  </header>
+  <nav class="views" aria-label="Views">
+    <button type="button" id="v-slate" data-view="slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.9l-5 2.8 1.2-5.6L4 9.3l5.6-.6z"/></svg><span class="long">Board</span><span class="short">Board</span></button>
+    <button type="button" id="v-college" data-view="college"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c2.6 2.4 2.6 9.6 0 12M18 6c-2.6 2.4-2.6 9.6 0 12"/></svg><span class="long">College</span><span class="short">College</span></button>
+    <button type="button" id="v-test" data-view="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="long">Test a bet</span><span class="short">Test</span></button>
+    <button type="button" id="v-trades" data-view="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14.5 6v12" stroke-dasharray="1.6 2.2"/></svg><span class="long">My trades</span><span class="short">Trades</span></button>
+    <button type="button" id="v-record" data-view="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5h16"/><path d="M5 15l4.5-4.5 3.5 3L19 7"/><path d="M15 7h4v4"/></svg><span class="long">Record</span><span class="short">Record</span></button>
+  </nav>
   <div id="install" class="install" hidden></div>
   <main id="main" aria-live="polite"><div class="note">Loading the latest slate…</div></main>
   <footer>Install it: on iPhone, Share then Add to Home Screen; on Android, the browser's Install app option. For research and entertainment among friends. Not betting advice. Lines and prices move; check them before acting. If gambling stops being fun, call 1-800-GAMBLER.</footer>
@@ -298,7 +336,18 @@ const EV_PICK = 0.025, EV_BEST = 0.04, EV_LEAN = 0.015;  // pick / best-bet bars
 const venueTxt = b => !b ? "—" : b.venue === "Kalshi" ? `Kalshi ${Math.round(b.cents)}¢` : `${BOOK_AB[b.venue] || b.venue} ${odds(b.odds)}`;
 const TAG = { split: ["split", "Sharp vs public"], consensus: ["", "Consensus"], sharp: ["sharp", "Sharp lean"], public: ["public", "Public lean"], balanced: ["", "Balanced"] };
 
+// The method's write-up and the per-input diagnostics stay off the public screens. Opening #method once on a device
+// turns on owner mode there (a Method tab plus those cards). This hides it from casual visitors; the page source is still public.
+let OWNER = (() => { try { if (location.hash.startsWith("#method")) localStorage.setItem("sms.owner", "1"); return localStorage.getItem("sms.owner") === "1"; } catch (e) { return location.hash.startsWith("#method"); } })();
+function ownerTab() {
+  const nav = document.querySelector(".views");
+  if (!OWNER || !nav || nav.querySelector("#v-method")) return;
+  nav.insertAdjacentHTML("beforeend", `<button type="button" id="v-method" data-view="method"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14 3.5V8.5h5M10 12.5h6M10 16h6"/></svg><span class="long">Method</span><span class="short">Method</span></button>`);
+}
 function setView(v) {
+  if (v === "method" && !OWNER) { try { localStorage.setItem("sms.owner", "1"); } catch (e) { /* this visit only */ } OWNER = true; }
+  ownerTab();
+  if (state.view && state.view !== v) window.scrollTo({ top: 0 });
   state.view = v;
   document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
   if (!location.hash.startsWith("#" + v)) history.replaceState(null, "", "#" + v);
@@ -313,6 +362,7 @@ function render() {
   if (state.error) { main.innerHTML = `<div class="note">The latest data couldn't be loaded (${esc(state.error)}). Refresh the page in a minute.</div>`; return; }
   if (!state.data) { main.innerHTML = `<div class="note">Loading the latest slate…</div>`; return; }
   main.innerHTML = staleBanner() + (state.view === "record" ? renderRecord() : state.view === "method" ? renderMethod() : state.view === "test" ? renderTest() : state.view === "trades" ? renderTrades() : state.view === "college" ? renderCollege() : renderSlate());
+  main.querySelectorAll(".dates").forEach(d => { const b = d.querySelector('[aria-pressed="true"]'); if (b) d.scrollLeft = b.offsetLeft - d.offsetLeft - (d.clientWidth - b.offsetWidth) / 2; });
 }
 // the sheet refreshes hourly 7 AM-8 PM Pacific: warn when the data is older than it should be
 const STALE_DAY_H = 3, STALE_NIGHT_H = 12;
@@ -428,11 +478,12 @@ function reasons(g, m, sd) {
 function priceBox(sd) {
   const k = sd.kalshiCost != null, kWin = k && sd.kalshiExact !== false && sd.kalshiBreakEven < sd.dkBreakEven;
   const mk = sd.kalshiMaker, bb = sd.consensus && sd.consensus.best;
-  const take = Math.min(sd.dkBreakEven, k ? sd.kalshiBreakEven : 1, bb ? amerBE(bb.odds) : 1), lim = mk && mk.breakEven < take - 1e-9;
+  const lim = false;   // paper Kalshi limit orders were retired Dec 15
+  const at = sd.best && sd.best.venue, win = v => (at ? at === v : v === "Kalshi" ? kWin : v === "DraftKings" && !kWin) ? "win" : "";
   return `<div class="pricebox">
-    <div class="venue ${!kWin ? "win" : ""}"><span class="label">DraftKings</span><span class="v">${odds(sd.odds)}</span><span class="d">Needs ${pct(sd.dkBreakEven, 1)} to break even</span></div>
-    <div class="venue ${kWin ? "win" : ""}"><span class="label">Kalshi</span><span class="v">${k ? (sd.kalshiCost * 100).toFixed(0) + "¢" : "—"}</span><span class="d">${k ? `Needs ${pct(sd.kalshiBreakEven, 1)} with fee${sd.kalshiLiquid ? "" : " · thin market"}${sd.kalshiExact === false ? " · this exact line isn't listed, so it's an estimate you can't trade" : ""}` : "No matching market"}</span></div>
-    ${sd.consensus && sd.consensus.best && sd.consensus.best.book !== "DraftKings" ? `<div class="venue"><span class="label">Best book · ${esc(sd.consensus.best.book)}</span><span class="v">${odds(sd.consensus.best.odds)}</span><span class="d">Needs ${pct(amerBE(sd.consensus.best.odds), 1)} · ${sd.consensus.books}-book consensus ${pct(sd.consensus.prob, 1)}</span></div>` : ""}
+    <div class="venue ${win("DraftKings")}"><span class="label">DraftKings</span><span class="v">${odds(sd.odds)}</span><span class="d">Needs ${pct(sd.dkBreakEven, 1)} to break even</span></div>
+    <div class="venue ${win("Kalshi")}"><span class="label">Kalshi</span><span class="v">${k ? (sd.kalshiCost * 100).toFixed(0) + "¢" : "—"}</span><span class="d">${k ? `Needs ${pct(sd.kalshiBreakEven, 1)} with fee${sd.kalshiLiquid ? "" : " · thin market"}${sd.kalshiExact === false ? " · this exact line isn't listed, so it's an estimate you can't trade" : ""}` : "No matching market"}</span></div>
+    ${sd.consensus && sd.consensus.best && sd.consensus.best.book !== "DraftKings" ? `<div class="venue ${win(sd.consensus.best.book)}"><span class="label">Best book · ${esc(sd.consensus.best.book)}</span><span class="v">${odds(sd.consensus.best.odds)}</span><span class="d">Needs ${pct(amerBE(sd.consensus.best.odds), 1)} · ${sd.consensus.books}-book consensus ${pct(sd.consensus.prob, 1)}</span></div>` : ""}
     ${lim ? `<div class="venue"><span class="label">Kalshi limit order</span><span class="v">${Math.round(mk.limit * 100)}¢</span><span class="d">Post a bid and wait · needs ${pct(mk.breakEven, 1)} if it fills (maker fee) · may never fill</span></div>` : ""}
   </div>`;
 }
@@ -455,7 +506,7 @@ function renderBest(s, g, o = {}) {
     ${note ? `<div class="read"><span class="label">${note.auto ? "Auto read" : "Analyst read"}</span><p>${esc(note.read)}</p>${note.watch ? `<p class="watch">What would change it: ${esc(note.watch)}</p>` : ""}</div>` : ""}
     ${priceBox(sd)}
     ${sd.ev != null && sd.best ? `<div class="fairline"><span>Fair chance <b>${pct(sd.fair, 1)}</b> · best price ${esc(venueTxt(sd.best))} needs <b>${pct(sd.best.breakEven, 1)}</b> · expected return <b>${signed(sd.ev * 100, 1)}%</b> · size <b>${sd.best.kelly ? sd.best.kelly.toFixed(1) + " units" : "none"}</b> <span class="muted">(quarter Kelly, 1 unit = 1% of bankroll)</span></span><span class="timing">${esc(timing(sd))}</span></div>` : ""}
-    ${o.watch ? "" : `<button type="button" class="best-test" data-q="${esc(sideQ(g, m, sd))}">Simulate it or paper trade it →</button>`}
+    ${o.watch ? "" : `<button type="button" class="best-test" data-q="${esc(sideQ(g, m, sd))}">Simulate or paper-trade it</button>`}
     ${others.length ? `<div class="radar"><span class="label">Also logged</span>${others.map(p => `<span class="chip">${esc(p.label)} <span class="mono">${p.ev != null ? signed(p.ev * 100, 1) + "%" : p.score}</span></span>`).join("")}</div>` : ""}
   </article>`;
 }
@@ -528,7 +579,7 @@ function renderCollege() {
   const picks = Object.values(C.picks || {}).sort((a, b) => (b.start || "").localeCompare(a.start || "") || (b.ev ?? 0) - (a.ev ?? 0));
   const graded = picks.filter(p => p.result), S = stats(graded), pu = graded.filter(p => p.result === "P").length;
   const head = `<div class="pass"><span class="eyebrow"><span class="tag">College basketball</span><span class="chip">Watch-only</span></span>
-    <p class="muted">Same fair-price method with its own model: team ratings and line-move weights learned from every Division I game's closing lines since last season. Picks are logged and graded against the closing line here, but they don't count in the record and are never the best bet. They go live only if they beat the close over a big sample.</p></div>
+    <p class="muted">Men's Division I games, priced and graded against the closing line like the main board. College picks are kept out of the main record and never become its best bet.</p></div>
     <div class="tiles">
       <div class="tile"><span class="label">Logged</span><span class="v">${picks.length}</span><span class="d">${graded.length} graded</span></div>
       <div class="tile"><span class="label">Avg CLV</span><span class="v">${S.clv == null ? "—" : signed(S.clv * 100, 1)}</span><span class="d">Points of probability vs the close</span></div>
@@ -633,14 +684,13 @@ function renderRecord() {
       <div class="bar" role="img" aria-label="${graded.length} of 300"><i style="width:${Math.min(100, graded.length / 3).toFixed(1)}%"></i></div>
       <p class="muted" style="font-size:13.5px">${graded.length < 300 ? "Too early to judge. Win rate swings wildly over small samples; closing line value settles faster." : S.clv > 0 ? "Gate passed. Review the signal table before any real money." : "Enough picks, but CLV isn't positive. Rework the signals first."}</p></div>
     <div class="card"><h3>Units over time</h3>${spark(graded)}</div>
-    <div class="card"><h3>What's working</h3>
+    ${OWNER ? `<div class="card"><h3>What's working</h3>
       <div class="tbl-wrap"><table class="log"><thead><tr><th>Group</th><th class="n">Picks</th><th class="n">Record</th><th class="n">Units</th><th class="n">Avg CLV</th></tr></thead><tbody>
         ${row("Edge 4%+", evBand(0.04, 9))}${row("Edge 2.5–4%", evBand(0.025, 0.04))}${row("Edge 1.5–2.5%", evBand(-1, 0.025))}
         ${Object.keys(CONTRIB).map(k => row(`${CONTRIB[k]} pushed toward the pick`, byIn(k))).join("")}
         ${v2n ? `<tr><td colspan="5" class="muted" style="padding-top:12px">Old signal-score picks (before the fair-price method)</td></tr>${row("Score 70+", band(70, 101))}${row("Score 60–69", band(60, 70))}${row("Score 50–59", band(50, 60))}${Object.keys(SIG).map(k => row(SIG[k][0], bySig(k))).join("")}` : ""}
-      </tbody></table></div><p class="fine">Fair-price picks are grouped by the edge they were logged at and by which inputs moved the fair price toward them (by at least 0.2 points). If bigger edges don't beat the close more often, the fair price isn't adding anything. An input that can't beat the close here gets its weight cut.</p></div>
-    ${renderAccuracy()}
-    ${renderMakers(all)}
+      </tbody></table></div><p class="fine">Fair-price picks are grouped by the edge they were logged at and by which inputs moved the fair price toward them (by at least 0.2 points). If bigger edges don't beat the close more often, the fair price isn't adding anything. An input that can't beat the close here gets its weight cut.</p></div>` : ""}
+    ${OWNER ? renderAccuracy() + renderMakers(all) : ""}
     <div class="card"><h3>Pick log</h3>
       ${all.length ? `<div class="tbl-wrap"><table class="log"><thead><tr><th>Day</th><th>Pick</th><th>Game</th><th class="n">Edge</th><th>Taken</th><th class="n">Close</th><th class="n">CLV</th><th>Result</th><th class="n">Units</th></tr></thead><tbody>
       ${all.map(p => `<tr><td>${dayFmt(p.date, { month: "short", day: "numeric" })}</td><td>${p.isBest ? `<b>${esc(p.label)}</b> <span class="chip gold">Best</span>` : esc(p.label)}</td><td>${esc(p.league)} ${esc(p.matchup)}</td><td class="n">${p.ev != null ? signed(p.ev * 100, 1) + "%" : `<span class="muted" title="Old signal score">${p.score}</span>`}</td>
@@ -1789,6 +1839,67 @@ $("#main").addEventListener("submit", e => {
 });
 $("#main").addEventListener("change", e => { if (e.target.matches("input[data-act=import]") && e.target.files[0]) importTrades(e.target.files[0]); });
 window.addEventListener("hashchange", () => { const v = location.hash.slice(1).split("?")[0]; if (["slate", "college", "test", "trades", "record", "method"].includes(v) && v !== state.view) { if (v === "trades") state.results = null; setView(v); } });
+/* ---------- masthead: a starry sky in short seeded brushstrokes (the same picture on every visit) ---------- */
+function paintSky(cv, o = {}) {
+  const W = o.w || cv.clientWidth, H = o.h || cv.clientHeight; if (!W || !H) return;
+  const dpr = o.dpr || Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let seed = o.seed || 18890618; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, "#15307a"); g0.addColorStop(1, "#0f1f4e");
+  c.fillStyle = g0; c.fillRect(0, 0, W, H);
+  const narrow = W < 640;   // phones: tuck the star into the top corner, clear of the title
+  const star = { x: W * (o.sx ?? (narrow ? .86 : .82)), y: H * (o.sy ?? (narrow ? .24 : .38)), r: o.sr ? o.sr * Math.min(W, H) : Math.min(H * (narrow ? .15 : .19), W * .16) };
+  const eddies = o.eddies || [{ x: W * .3, y: H * .4, k: 1, s: H * .5 }, { x: W * .56, y: H * .58, k: -.75, s: H * .42 }];
+  const flow = (x, y) => {
+    const a = Math.sin(x / Math.max(W, 2 * H) * 8 + y / H * 2.4) * .45 + Math.sin(y / H * 5.3 + 1) * .18;
+    let vx = Math.cos(a), vy = Math.sin(a) * .55;
+    for (const e of eddies) { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy) + 1, f = e.k * 2.4 * Math.exp(-d / e.s); vx += -dy / d * f; vy += dx / d * f; }
+    const dx = x - star.x, dy = y - star.y, d = Math.hypot(dx, dy) + 1, f = 3 * Math.exp(-d / (star.r * 2.3)); vx += -dy / d * f; vy += dx / d * f;
+    const m = Math.hypot(vx, vy) || 1; return [vx / m, vy / m];
+  };
+  const blues = ["#183478", "#1f418f", "#2a52a6", "#3664b6", "#4a7bc6", "#6d97d6", "#9dbde6", "#c9dcf1"];
+  const golds = ["#f2c14e", "#f8d97f", "#e7aa2c", "#fbe8a6", "#d8961f"];
+  c.lineCap = "round"; c.lineJoin = "round";
+  const n = Math.round(W * H / (o.density || 75));
+  for (let i = 0; i < n; i++) {
+    let x = rnd() * W, y = rnd() * H;
+    const ds = Math.hypot(x - star.x, y - star.y), nearStar = rnd() < 1.15 - ds / (star.r * (o.glow || 2.6));
+    const lift = Math.max(0, 1 - Math.abs(y / H - .45) * 1.8);          // lighter strokes along the swirling band
+    c.strokeStyle = nearStar ? golds[rnd() * golds.length | 0] : blues[Math.min(blues.length - 1, (rnd() * 4.2 + lift * rnd() * 4) | 0)];
+    c.globalAlpha = .55 + rnd() * .4; c.lineWidth = (o.lw || 1) * (1.5 + rnd() * 2.6);
+    const len = (o.len || 1) * (6 + rnd() * 10);
+    c.beginPath(); c.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { const [vx, vy] = flow(x, y); x += vx * len / 4; y += vy * len / 4; c.lineTo(x, y); }
+    c.stroke();
+  }
+  const halo = c.createRadialGradient(star.x, star.y, 0, star.x, star.y, star.r * 1.35);
+  halo.addColorStop(0, "rgba(255,244,196,.95)"); halo.addColorStop(.3, "rgba(242,193,78,.6)"); halo.addColorStop(1, "rgba(242,193,78,0)");
+  c.globalAlpha = 1; c.fillStyle = halo; c.beginPath(); c.arc(star.x, star.y, star.r * 1.35, 0, 7); c.fill();
+  for (let ring = 1; ring <= 3; ring++) {
+    const rr = star.r * (.3 + ring * .27), cnt = 9 + ring * 7;
+    for (let i = 0; i < cnt; i++) {
+      const a = i / cnt * 6.283 + rnd() * .25;
+      c.strokeStyle = golds[rnd() * golds.length | 0]; c.globalAlpha = .95 - ring * .17; c.lineWidth = (o.lw || 1) * (2.6 - ring * .45 + rnd() * .8);
+      c.beginPath(); c.arc(star.x, star.y, rr, a, a + .2 + rnd() * .2); c.stroke();
+    }
+  }
+  c.globalAlpha = 1; c.fillStyle = "#fff6d8"; c.beginPath(); c.arc(star.x, star.y, star.r * .2, 0, 7); c.fill();
+  for (let i = 0; i < (o.small ?? Math.round(W / 220)); i++) {
+    const x = (.05 + rnd() * .62) * W, y = (.1 + rnd() * .3) * H, r = 1.6 + rnd() * 2.4;
+    const gl = c.createRadialGradient(x, y, 0, x, y, r * 4); gl.addColorStop(0, "rgba(251,232,166,.9)"); gl.addColorStop(1, "rgba(242,193,78,0)");
+    c.fillStyle = gl; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill();
+    c.fillStyle = "#fff3cf"; c.beginPath(); c.arc(x, y, r * .55, 0, 7); c.fill();
+  }
+}
+(function sky() {
+  const cv = document.getElementById("sky"); if (!cv) return;
+  let w = 0, t = 0;
+  const paint = () => { const nw = cv.clientWidth; if (nw && nw !== w) { w = nw; try { paintSky(cv); } catch (e) { /* the plain blue band still shows */ } } };
+  paint();
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(paint, 150); });
+})();
+
 /* ---------- install as an app ---------- */
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
