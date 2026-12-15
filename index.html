@@ -294,7 +294,7 @@ const SIG = {
   model: ["ESPN model", 20, "s"], power: ["Power rating", 15, "s"], analyst: ["Analyst read", 15, "s"], rest: ["Rest edge", 10, "s"], health: ["Health edge", 10, "s"], weather: ["Wind", 10, "s"]
 };
 const CONTRIB = { kalshi: "Kalshi vs books", dk: "DraftKings vs books", espn: "ESPN model", rating: "Market rating", public: "Public bets", move: "Line move so far", rest: "Rest", health: "Health", wind: "Wind", home: "Home-side lean", over: "Over lean" };
-const EV_PICK = 0.015, EV_BEST = 0.025;
+const EV_PICK = 0.025, EV_BEST = 0.04, EV_LEAN = 0.015;  // pick / best-bet bars raised Dec 15 2026 (were 1.5% / 2.5%)
 const venueTxt = b => !b ? "—" : b.venue === "Kalshi" ? `Kalshi ${Math.round(b.cents)}¢` : `${BOOK_AB[b.venue] || b.venue} ${odds(b.odds)}`;
 const TAG = { split: ["split", "Sharp vs public"], consensus: ["", "Consensus"], sharp: ["sharp", "Sharp lean"], public: ["public", "Public lean"], balanced: ["", "Balanced"] };
 
@@ -312,7 +312,18 @@ function render() {
   const main = $("#main");
   if (state.error) { main.innerHTML = `<div class="note">The latest data couldn't be loaded (${esc(state.error)}). Refresh the page in a minute.</div>`; return; }
   if (!state.data) { main.innerHTML = `<div class="note">Loading the latest slate…</div>`; return; }
-  main.innerHTML = state.view === "record" ? renderRecord() : state.view === "method" ? renderMethod() : state.view === "test" ? renderTest() : state.view === "trades" ? renderTrades() : state.view === "college" ? renderCollege() : renderSlate();
+  main.innerHTML = staleBanner() + (state.view === "record" ? renderRecord() : state.view === "method" ? renderMethod() : state.view === "test" ? renderTest() : state.view === "trades" ? renderTrades() : state.view === "college" ? renderCollege() : renderSlate());
+}
+// the sheet refreshes hourly 7 AM-8 PM Pacific: warn when the data is older than it should be
+const STALE_DAY_H = 3, STALE_NIGHT_H = 12;
+function staleBanner() {
+  const u = Date.parse(state.data.updatedAt || "");
+  if (!u) return "";
+  const ageH = (Date.now() - u) / 3600e3;
+  const hourPT = +new Date().toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hour12: false }) % 24;
+  const limit = hourPT >= 8 && hourPT < 20 ? STALE_DAY_H : STALE_NIGHT_H;
+  if (ageH <= limit) return "";
+  return `<div class="note" role="status">Heads up: this data is ${Math.round(ageH)} hours old (last updated ${esc(stampFmt(state.data.updatedAt))}). The hourly refresh may be failing, so prices and picks may be out of date.</div>`;
 }
 
 /* ---------- slate ---------- */
@@ -342,7 +353,7 @@ function renderSlate() {
     ${renderBest(s, best)}
     <section style="display:grid;gap:12px" aria-label="Games">
       <div class="section-head"><h2>The board</h2>
-        <div class="filters" role="group" aria-label="Filter games">${[["all", "All"], ["picks", "Edge 1.5%+"], ["split", "Sharp vs public"], ["lean", "Has a lean"]].map(([k, l]) => `<button type="button" id="f-${k}" data-filter="${k}" aria-pressed="${state.filter === k}">${l}</button>`).join("")}</div></div>
+        <div class="filters" role="group" aria-label="Filter games">${[["all", "All"], ["picks", "Edge 2.5%+"], ["split", "Sharp vs public"], ["lean", "Has a lean"]].map(([k, l]) => `<button type="button" id="f-${k}" data-filter="${k}" aria-pressed="${state.filter === k}">${l}</button>`).join("")}</div></div>
       <div class="legend"><span><i class="dot sharp"></i>Sharp side</span><span><i class="dot public"></i>Public side (60%+ of bets)</span><span><span class="chip gold" style="padding:0 5px">Lean</span> Analyst lean</span></div>
       <div class="games">${shown.length ? shown.map(g => renderGame(g, s)).join("") : `<div class="note">No games match this filter.</div>`}</div>
     </section></div>`;
@@ -427,7 +438,7 @@ function priceBox(sd) {
 }
 function renderBest(s, g, o = {}) {
   const others = Object.values(o.picks || state.data.picks || {}).filter(p => p.date === s.date && !p.isBest).sort((a, b) => (b.ev ?? b.score / 1000) - (a.ev ?? a.score / 1000)).slice(0, 4);
-  if (!s.best || !g) return `<div class="pass"><span class="eyebrow"><span class="tag">${o.title || "Best bet"}</span>${o.watch ? `<span class="chip">Watch-only</span>` : ""}</span><h3 style="font-size:34px">Pass</h3><p class="muted">No side's best available price beats its fair price by 2.5% or more. No edge, no bet. Most days should look like this.</p></div>`;
+  if (!s.best || !g) return `<div class="pass"><span class="eyebrow"><span class="tag">${o.title || "Best bet"}</span>${o.watch ? `<span class="chip">Watch-only</span>` : ""}</span><h3 style="font-size:34px">Pass</h3><p class="muted">No side's best available price beats its fair price by ${o.watch ? "2.5" : "4"}% or more. No edge, no bet. Most days should look like this.</p></div>`;
   const m = g.markets.find(x => x.type === s.best.market), sd = m.sides.find(x => x.key === s.best.side);
   const r = sd.ev != null ? fairReasons(g, m, sd) : reasons(g, m, sd), note = g.note;
   return `<article class="best" aria-label="Best bet">
@@ -532,7 +543,7 @@ function renderCollege() {
   if (!date) { const ahead = dates.filter(d => d >= t); date = ahead.find(d => (C.slates[d].games || []).some(g => Date.parse(g.start) > now)) || ahead[0] || dates[dates.length - 1]; }
   state.cdate = date;
   const s = C.slates[date], every = s.games || [], games = every.filter(g => g.hasLines), unlined = every.length - games.length;
-  const edge = g => (g.markets || []).some(m => m.sides.some(x => (x.ev ?? -1) >= EV_PICK));
+  const edge = g => (g.markets || []).some(m => m.sides.some(x => (x.ev ?? -1) >= EV_LEAN));   // college keeps the 1.5% bar
   const shown = state.cfilter === "picks" ? games.filter(edge) : games, log = picks.slice(0, 60);
   return `<div style="display:grid;gap:20px">${head}
     <div class="toolbar"><div class="dates" role="group" aria-label="Choose college slate">${dates.map(d => `<button type="button" data-cdate="${d}" aria-pressed="${d === date}">${dayFmt(d, { weekday: "short", month: "short", day: "numeric" })}<small>${(C.slates[d].games || []).filter(g => g.hasLines).length} with lines</small></button>`).join("")}</div></div>
@@ -594,7 +605,7 @@ function spark(graded) {
 }
 function renderRecord() {
   const every = Object.values(state.data.picks || {}).sort((a, b) => (b.start || "").localeCompare(a.start || "") || (b.ev ?? 0) - (a.ev ?? 0) || b.score - a.score);
-  const all = state.recMethod === "v3" ? every.filter(p => p.method === 3) : state.recMethod === "v2" ? every.filter(p => p.method !== 3) : every;
+  const all = state.recMethod === "rev2" ? every.filter(p => p.method === 3 && (p.rev || 1) >= 2) : state.recMethod === "v3" ? every.filter(p => p.method === 3) : state.recMethod === "v2" ? every.filter(p => p.method !== 3) : every;
   const graded = all.filter(p => p.result), S = stats(graded), pu = graded.filter(p => p.result === "P").length;
   const winPct = (S.w + S.l) ? S.w / (S.w + S.l) : null, best = stats(graded.filter(p => p.isBest));
   const row = (name, r) => `<tr><td>${name}</td><td class="n">${r.n}</td><td class="n">${r.n ? r.rec : "—"}</td><td class="n">${r.n ? signed(r.u, 2) : "—"}</td><td class="n">${r.clv == null ? "—" : signed(r.clv * 100, 1)}</td></tr>`;
@@ -605,7 +616,7 @@ function renderRecord() {
   const byIn = k => stats(v3g.filter(p => (p.contrib || {})[k] >= 0.002));
   const evs = all.filter(p => p.ev != null), avgEv = evs.length ? evs.reduce((a, p) => a + p.ev, 0) / evs.length : null;
   const roi = v3g.length ? v3g.reduce((a, p) => a + (p.units || 0), 0) / v3g.length : null;
-  const mbtn = [["all", "All picks"], ["v3", "Fair-price picks"], ["v2", "Old signal-score picks"]].map(([k, l]) => `<button type="button" data-recm="${k}" aria-pressed="${state.recMethod === k}">${l}</button>`).join("");
+  const mbtn = [["all", "All picks"], ["v3", "Fair-price picks"], ["rev2", "Since Dec 15 changes"], ["v2", "Old signal-score picks"]].map(([k, l]) => `<button type="button" data-recm="${k}" aria-pressed="${state.recMethod === k}">${l}</button>`).join("");
   return `<div style="display:grid;gap:18px">
     <div class="section-head"><h2>Record</h2><span class="muted" style="font-size:13px">${all.length} paper picks · ${graded.length} graded</span></div>
     <div class="filters" role="group" aria-label="Which picks">${mbtn}</div>
@@ -637,7 +648,7 @@ function renderRecord() {
         <td class="n">${p.closeLine == null ? "—" : (p.market === "spread" ? fmtLine(p.closeLine) : p.closeLine)}</td>
         <td class="n">${p.clvProb == null ? "—" : signed(p.clvProb * 100, 1)}</td>
         <td class="${p.result ? "res-" + p.result : "muted"}">${p.result ? ({ W: "Win", L: "Loss", P: "Push" })[p.result] + (p.finalScore ? ` <span class="muted">${esc(p.finalScore)}</span>` : "") : "Pending"}</td>
-        <td class="n">${p.units == null ? "—" : signed(p.units, 2)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No picks here yet. Every side whose best price beats its fair price by 1.5% or more is logged and graded after the game.</p>`}
+        <td class="n">${p.units == null ? "—" : signed(p.units, 2)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No picks here yet. Every side whose best price beats its fair price by 2.5% or more is logged and graded after the game.</p>`}
     </div></div>`;
 }
 
@@ -737,7 +748,7 @@ function renderMethod() {
       <li><b>Start from the market.</b> The fair chance begins at the sportsbooks' consensus: the median no-vig price across DraftKings, FanDuel, BetMGM, Caesars, bet365, BetRivers, Fanatics and Unibet. Closing lines are the best public forecast of NBA and NFL games, so everything else has to earn its way in.</li>
       <li><b>Add the move the line is expected to make.</b> Kalshi's price, DraftKings against the other books, ESPN's model, the market's own season ratings, the share of public bets, the move so far, rest, injuries and wind each get a weight for how much of their gap to the books tends to show up in the closing line. The expected move shrinks as tip-off nears.</li>
       <li><b>Add any edge proven past the close.</b> A separate, much more cautious weight for each input, scored against final results. It starts near zero and needs hundreds of games to move.</li>
-      <li><b>Compare with the best price.</b> DraftKings, the best of the eight books, or Kalshi with its fee, but only at a line Kalshi actually lists. Expected return = fair chance ÷ the chance that price needs − 1. A pick is logged at +1.5% or better, and the best bet needs +2.5%; otherwise the sheet says pass. The fair price never moves more than 6 points from the consensus.</li>
+      <li><b>Compare with the best price.</b> DraftKings, the best of the eight books, or Kalshi with its fee, but only at a line Kalshi actually lists. Expected return = fair chance ÷ the chance that price needs − 1. A pick is logged at +2.5% or better, and the best bet needs +4%; otherwise the sheet says pass (the bars were 1.5% and 2.5% until December 15: picks with 1.5–2.5% edges averaged −0.5 points of CLV over 140 picks, while 4%+ edges averaged +1.2). College keeps 1.5% and 2.5%. The fair price never moves more than 6 points from the consensus.</li>
       <li><b>Size it.</b> A quarter of the Kelly stake for that edge, at most 3 units (1 unit = 1% of bankroll).</li>
       <li><b>Time it.</b> If the line is expected to move toward a side, today's price is likely the best you'll get. If it's expected to drift away, a Kalshi limit order or waiting may get a better number.</li>
     </ul>
@@ -774,8 +785,10 @@ function renderMethod() {
     <p>Playing the second night of a back-to-back costs an NBA team about 1.25 points, and the betting market mostly prices that in. The one spot that historically beat the spread is a home team on the second night of a back-to-back against a rested visitor, especially after traveling east. The rest edge targets that spot and is tested like everything else.</p>
     <ul>
       <li><b>Best price.</b> Each side shows what DraftKings and Kalshi need you to win to break even. Kalshi's figure adds an assumed taker fee of 7% × price × (1 − price).</li>
-      <li><b>Limit orders.</b> When Kalshi lists the exact line, a pick also gets a paper limit order one cent above the best bid, which pays the lower maker fee of 1.75% × price × (1 − price). It counts as filled only if a later snapshot shows the market selling at that price before the game. The Record tab compares fills with simply taking the price, because resting orders tend to fill when the market moves against you.</li>
-      <li><b>Paper picks.</b> Every side with an expected return of +1.5% or better at the best available price is logged with that price, then graded against the closing consensus and the result.</li>
+      <li><b>Kalshi as a venue.</b> Since December 15 a pick is priced on Kalshi only when Kalshi beats the best sportsbook by 2 points of break-even: picks taken on Kalshi before then averaged about −2.7 points of CLV. Kalshi still feeds the fair price.</li>
+      <li><b>Limit orders (retired December 15).</b> Picks used to get a paper Kalshi limit order one cent above the best bid. It counted as filled only if a later snapshot showed the market selling at that price before the game. The 79 picks whose orders filled averaged −3.1 points of CLV, while picks whose orders expired averaged +1.4: orders filled mostly when the market moved against the pick. No new orders are posted; the Record tab keeps the history.</li>
+      <li><b>Bell-curve width.</b> NBA final margins are modelled with a spread of 13.5 points around the line (12.0 until December 15), closer to the 13.6–14.0 measured this season.</li>
+      <li><b>Paper picks.</b> Every side with an expected return of +2.5% or better at the best available price is logged with that price, then graded against the closing consensus and the result.</li>
       <li><b>Closing line value.</b> How far the market moved toward a pick by game time. It's the fastest honest test of an edge.</li>
       <li><b>Bankroll rules once real money starts.</b> 1 unit = 1% of bankroll, flat; at most 3 units a day; pause after a 20% drawdown.</li>
     </ul>
@@ -800,7 +813,7 @@ const STAT_RX = [
 ];
 const NICK = { steph: "stephen curry", kd: "kevin durant", sga: "shai gilgeous-alexander", ant: "anthony edwards", ad: "anthony davis", cmc: "christian mccaffrey", lebron: "lebron james", giannis: "giannis antetokounmpo", jokic: "nikola jokic", wemby: "victor wembanyama" };
 const TEAM_ALIAS = { sixers: "PHI", blazers: "POR", cavs: "CLE", mavs: "DAL", wolves: "MIN", timberwolves: "MIN", pels: "NO", grizz: "MEM", nugs: "DEN", dubs: "GS", niners: "SF", pats: "NE", bucs: "TB", jags: "JAX", commies: "WSH", clips: "LAC", spurs: "SA" };
-const SD_M = { NBA: 12.0, NFL: 13.5 }, SD_T = { NBA: 18.0, NFL: 13.5 };
+const SD_M = { NBA: 13.5, NFL: 13.5 }, SD_T = { NBA: 18.0, NFL: 13.5 };
 const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const words = s => fold(s).replace(/[^a-z0-9.+\- ]/g, " ");
 const hasWord = (txt, w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(txt);
@@ -1193,7 +1206,7 @@ function verdict(res) {
   }
   if (res.isPosted && res.sd && res.sd.ev != null) {
     if (res.sd.ev >= EV_BEST) return ["good", "Best-bet edge on the board"];
-    if (res.sd.ev >= EV_PICK) return ["", "Logged as a paper pick (edge 1.5%+)"];
+    if (res.sd.ev >= EV_PICK) return ["", "Logged as a paper pick (edge 2.5%+)"];
     return ["bad", res.sd.ev > 0 ? "Small edge, below the bar" : "Pass: the best price doesn't beat the fair price"];
   }
   if (res.isPosted && res.sd) {
@@ -1308,9 +1321,9 @@ async function runQuery(q) {
 }
 
 /* ---------- one grade for every bet: expected return at the price, on the board's scale ---------- */
-const GRADES = [[0.04, "good", "Strong"], [EV_BEST, "good", "Bet"], [EV_PICK, "", "Lean"], [0, "bad", "Thin"], [-Infinity, "bad", "Pass"]];
+const GRADES = [[EV_BEST, "good", "Strong"], [EV_PICK, "good", "Bet"], [EV_LEAN, "", "Lean"], [0, "bad", "Thin"], [-Infinity, "bad", "Pass"]];
 const gradeOf = ev => { if (ev == null || !isFinite(ev)) return null; const g = GRADES.find(x => ev >= x[0]); return { cls: g[1], word: g[2], ev }; };
-const gradeChip = ev => { const g = gradeOf(ev); return g ? `<span class="chip ${g.cls === "good" ? "gold" : ""}" title="Expected return at this price. Bet 2.5%+, Lean 1.5%+, the same bars as the board">Edge ${signed(ev * 100, 1)}% · ${g.word}</span>` : ""; };
+const gradeChip = ev => { const g = gradeOf(ev); return g ? `<span class="chip ${g.cls === "good" ? "gold" : ""}" title="Expected return at this price. Strong 4%+, Bet 2.5%+, Lean 1.5%+; the board logs picks at 2.5%+">Edge ${signed(ev * 100, 1)}% · ${g.word}</span>` : ""; };
 const oddsTxt = be => { const a = amDec(1 / be); return (a > 0 ? "+" : "") + a; };
 // the model's chance for a single bet: game lines are already centred on the fair price; a prop's game-log simulation is
 // blended with Kalshi's price (35% sim, 65% market), the same blend the recommended parlay uses
@@ -1335,10 +1348,10 @@ function sizeTxt(p, need) {
 }
 function adviceSingle(res, m) {
   if (!m) return res.kind === "prop" ? "No Kalshi price at this line. Add the odds you can get (\"... at +120\") and the sheet will grade it." : "No price at this exact line. Add one (\"... at -105\") to grade it.";
-  const g = gradeOf(m.ev), target = oddsTxt(m.p / (1 + EV_BEST)), sz = sizeTxt(m.p, m.need), sd = res.sd;
+  const g = gradeOf(m.ev), target = oddsTxt(m.p / (1 + EV_PICK)), sz = sizeTxt(m.p, m.need), sd = res.sd;
   let t;
-  if (m.ev >= EV_BEST) t = `${g.word}. ${pct(m.p, 1)} to win against ${pct(m.need, 1)} needed at ${m.priceTxt}${sz ? `: ${sz}` : ""}.`;
-  else if (m.ev >= EV_PICK) t = `Lean, keep it small. ${pct(m.p, 1)} against ${pct(m.need, 1)} needed clears the 1.5% logging bar but not the 2.5% the sheet wants for a bet; ${target} or better makes it one.`;
+  if (m.ev >= EV_PICK) t = `${g.word}. ${pct(m.p, 1)} to win against ${pct(m.need, 1)} needed at ${m.priceTxt}${sz ? `: ${sz}` : ""}.`;
+  else if (m.ev >= EV_LEAN) t = `Lean, keep it small. ${pct(m.p, 1)} against ${pct(m.need, 1)} needed is a 1.5%+ edge but short of the 2.5% the sheet wants for a bet; ${target} or better makes it one.`;
   else if (m.ev >= 0) t = `Thin. ${pct(m.p, 1)} against ${pct(m.need, 1)} needed is too close to bet. It becomes a bet at ${target} or better.`;
   else t = `Pass. ${pct(m.p, 1)} against ${pct(m.need, 1)} needed at ${m.priceTxt}. Only worth it at ${target} or better.`;
   if (res.kind === "game" && res.isPosted && sd && m.ev >= EV_PICK) t += (sd.expMove || 0) >= 0.004 ? " The line is expected to move toward this side, so today's price is likely the best." : (sd.expMove || 0) <= -0.004 ? " The line may drift your way; no rush." : "";
