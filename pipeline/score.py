@@ -210,7 +210,8 @@ def side_eval(g, mtype, key, other):
     }
 
 
-SD_MARGIN = {"NBA": 12.0, "NFL": 13.5, "NCAAB": 11.0}   # spread of final margins, for turning a win probability into points
+SD_MARGIN = {"NBA": 13.5, "NFL": 13.5, "NCAAB": 11.0}   # spread of final margins, for turning a win probability into points
+                                                          # (NBA was 12.0 until Dec 15 2026; this season measured 13.6-14.0 around the close)
 MODEL_FAR = 6.0                          # a model this far from the market is probably missing news
 
 
@@ -395,9 +396,15 @@ RESULT_PRIOR = {"kalshi": 0.10, "espn": 0.05, "rating": 0.03}
 MOVE_N0, RESULT_N0 = 300, 2000   # how many games of evidence the priors are worth
 TAU_HOURS = 12.0                 # a line has about all its remaining movement ahead of it 12+ hours out, none at tip-off
 ADJ_CAP = 0.06                   # never move the fair price more than 6 points off the consensus
-EV_PICK, EV_BEST = 0.015, 0.025  # log a pick at +1.5% expected return at the best available price; best bet at +2.5%
+EV_PICK, EV_BEST = 0.025, 0.04   # log a pick at +2.5% expected return at the best available price; best bet at +4%
+                                 # (were 1.5% / 2.5% until Dec 15 2026: picks at 1.5-2.5% averaged -0.5 pp CLV, n=140)
+EV_COLLEGE_PICK, EV_COLLEGE_BEST = 0.015, 0.025  # college (watch-only) keeps its Nov 7 bars
 KELLY_FRAC, KELLY_CAP = 0.25, 3.0  # quarter Kelly, at most 3 units (1 unit = 1% of bankroll)
 SUSPECT_GAP = 0.06               # a book price this much better than the consensus is probably stale or bad data
+KALSHI_TAKER_EDGE = 0.02         # take a Kalshi price only when it beats the best sportsbook price by 2+ points of break-even
+                                 # (to Dec 15, picks taken on Kalshi averaged about -2.7 pp CLV; Kalshi stays an input to the fair price)
+POST_LIMIT_ORDERS = False        # paper Kalshi limit orders retired Dec 15: 79 fills, picks averaged -3.1 pp CLV vs +1.4 for expired orders
+METHOD_REV = 2                   # rev 2 (Dec 15 2026): the changes above; rev 1 = Nov 7 fair-price method
 N01 = None
 
 
@@ -617,7 +624,8 @@ def fair_eval(feat, model):
 
 
 def best_price(sd, fair, lg=None):
-    """Cheapest way to take this side right now: DraftKings, the best of the eight books, or Kalshi at an exact strike.
+    """Cheapest way to take this side right now: DraftKings, the best of the eight books, or Kalshi at an exact strike
+    when Kalshi beats the best book by KALSHI_TAKER_EDGE.
     College Kalshi markets are thin, so a college Kalshi quote far better than the books' consensus is treated like a
     stale book price and skipped."""
     opts = [{"venue": "DraftKings", "odds": sd["odds"], "breakEven": sd["dkBreakEven"]}]
@@ -627,7 +635,8 @@ def best_price(sd, fair, lg=None):
         if be >= (sd["consensus"]["prob"] - SUSPECT_GAP):
             opts.append({"venue": bb["book"], "odds": bb["odds"], "breakEven": round(be, 4)})
     stale_k = lg in COLLEGE and sd.get("consensus") and sd.get("kalshiBreakEven") is not None and sd["kalshiBreakEven"] < sd["consensus"]["prob"] - SUSPECT_GAP
-    if sd.get("kalshiExact") and sd.get("kalshiBreakEven") is not None and not stale_k:
+    books = min(o["breakEven"] for o in opts)
+    if sd.get("kalshiExact") and sd.get("kalshiBreakEven") is not None and not stale_k and sd["kalshiBreakEven"] <= books - KALSHI_TAKER_EDGE + 1e-9:
         opts.append({"venue": "Kalshi", "cents": round(sd["kalshiCost"] * 100, 1), "breakEven": sd["kalshiBreakEven"]})
     best = min(opts, key=lambda o: o["breakEven"])
     ev = fair / best["breakEven"] - 1
@@ -779,7 +788,7 @@ def build(raw, prev=None, model=None, snaps=None):
                 continue
             for m in game["markets"]:
                 for s in m["sides"]:
-                    if s.get("ev") is not None and s["ev"] >= EV_PICK and s.get("consensus"):
+                    if s.get("ev") is not None and s["ev"] >= (EV_COLLEGE_PICK if game["league"] in COLLEGE else EV_PICK) and s.get("consensus"):
                         cands.append((s["ev"], game, m, s))
         cands.sort(key=lambda c: -c[0])
         # NBA/NFL slates: college picks never become the best bet. College slates (college.json): the college best bet,
@@ -790,7 +799,7 @@ def build(raw, prev=None, model=None, snaps=None):
         pslate = prev["slates"].get(date)
         if pslate and pslate.get("best"):
             best = pslate["best"]
-        elif pro_c and pro_c[0][0] >= EV_BEST:
+        elif pro_c and pro_c[0][0] >= (EV_COLLEGE_BEST if college_slate else EV_BEST):
             ev, game, m, s = pro_c[0]
             best = {"gameId": game["id"], "market": m["type"], "side": s["key"], "label": s["label"], "score": s["score"], "ev": ev, "method": 3}
             if college_slate:
@@ -808,10 +817,10 @@ def build(raw, prev=None, model=None, snaps=None):
                 "label": s["label"], "line": s["line"], "price": price, "score": sc,
                 "signals": s["signals"], "isBest": is_best, "flaggedAt": now, "status": "open",
                 "modelProb": s.get("modelProb"), "consProb": (s.get("consensus") or {}).get("prob") or s["dkFair"],
-                "method": 3, "watch": game["league"] in COLLEGE, "ev": s["ev"], "fair": s["fair"], "fairNow": s["fairNow"], "expMove": s["expMove"], "tilt": s["tilt"],
+                "method": 3, "rev": METHOD_REV, "watch": game["league"] in COLLEGE, "ev": s["ev"], "fair": s["fair"], "fairNow": s["fairNow"], "expMove": s["expMove"], "tilt": s["tilt"],
                 "kelly": s["best"]["kelly"], "contrib": s["contrib"],
                 "maker": (dict(s["kalshiMaker"], status="posted", postedAt=now)   # only worth posting when it beats taking the best price
-                          if s.get("kalshiMaker") and s["kalshiMaker"]["breakEven"] < price["breakEven"] - 1e-9 else None),
+                          if POST_LIMIT_ORDERS and s.get("kalshiMaker") and s["kalshiMaker"]["breakEven"] < price["breakEven"] - 1e-9 else None),
                 "closeLine": None, "closeProb": None, "clvPoints": None, "clvProb": None,
                 "result": None, "units": None, "finalScore": None,
             }})
