@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Big+Shoulders:opsz,wght@10..72,500..900&display=swap">
 <style>
-/* Starry Night x sports page x minimalism. One painted thing (the masthead sky); everything under it is quiet night blue,
+/* Night game x Van Gogh x minimalism. One painted thing (the masthead: a stadium under the lights); everything under it is quiet night blue,
    and star yellow only marks what you can act on: the best bet, the current tab, the main button.
    Dark = Starry Night. Light = Almond Blossom (pale turquoise sky, ink-blue type). */
 :root {
@@ -40,12 +40,12 @@
   --bg: #DDECE8; --panel: #F7FBF9; --panel-2: #EBF4F1; --ink: #12244A; --muted: #4C6070; --line: #BED6D0;
   --gold: #9A6500; --gold-soft: rgba(242,193,78,.24); --on-gold: #FFFFFF; --sharp: #1E4E9E; --sharp-soft: rgba(30,78,158,.10);
   --public: #AE4E19; --public-soft: rgba(174,78,25,.10); --good: #27744A; --good-soft: rgba(39,116,74,.12); --bad: #AE3727; --warn: #8A5D00;
-  --mast-fade: transparent; color-scheme: light } }
+  --mast-fade: rgba(12,24,56,.42); color-scheme: light } }
 :root[data-theme="light"] {
   --bg: #DDECE8; --panel: #F7FBF9; --panel-2: #EBF4F1; --ink: #12244A; --muted: #4C6070; --line: #BED6D0;
   --gold: #9A6500; --gold-soft: rgba(242,193,78,.24); --on-gold: #FFFFFF; --sharp: #1E4E9E; --sharp-soft: rgba(30,78,158,.10);
   --public: #AE4E19; --public-soft: rgba(174,78,25,.10); --good: #27744A; --good-soft: rgba(39,116,74,.12); --bad: #AE3727; --warn: #8A5D00;
-  --mast-fade: transparent; color-scheme: light }
+  --mast-fade: rgba(12,24,56,.42); color-scheme: light }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
@@ -64,11 +64,12 @@ a { color: var(--sharp); }
 /* masthead: the one painted thing */
 .mast { position: relative; height: calc(clamp(156px, 24vw, 224px) + env(safe-area-inset-top, 0px)); background: #142A66; overflow: hidden; isolation: isolate; }
 .mast canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -2; }
-.mast::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--mast-fade) 0%, rgba(14,27,63,.55) 22%, rgba(14,27,63,0) 62%); }
+.mast::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--mast-fade) 0%, rgba(12,24,56,0) 16%),
+  radial-gradient(52% 78% at 30% 100%, rgba(10,20,48,.66) 0%, rgba(10,20,48,.34) 52%, rgba(10,20,48,0) 78%); }
 .mast-in { max-width: 920px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); color: #F6EFDB; }
 .mast h1 { font-size: clamp(44px, 8.4vw, 76px); font-weight: 800; line-height: .86; letter-spacing: 0; text-shadow: 0 2px 18px rgba(8,16,42,.55); }
-.mast p { font-size: 14px; color: rgba(246,239,219,.82); text-shadow: 0 1px 8px rgba(8,16,42,.7); }
+.mast p { font-size: 14px; color: rgba(246,239,219,.9); text-shadow: 0 1px 3px rgba(8,16,42,.9), 0 1px 10px rgba(8,16,42,.7); }
 
 /* tabs: a rail under the sky on wide screens, a thumb bar on phones */
 .views { position: sticky; top: 0; z-index: 20; display: flex; gap: 26px; background: var(--bg); border-bottom: 1px solid var(--line); padding: 0 2px; }
@@ -274,6 +275,7 @@ td.acts button { border: 1px solid var(--line); background: var(--panel-2); bord
   .views button .short { display: inline; }
   .views button[aria-current="page"]::after { top: -1px; bottom: auto; left: 28%; right: 28%; border-radius: 0 0 3px 3px; }
   .mast-in { padding-bottom: 14px; }
+  .mast::before { background: linear-gradient(0deg, var(--mast-fade) 0%, rgba(12,24,56,0) 18%), radial-gradient(95% 80% at 40% 100%, rgba(10,20,48,.62) 0%, rgba(10,20,48,.3) 55%, rgba(10,20,48,0) 80%); }
   .mast p { font-size: 13px; }
   .g-head h3 { font-size: 22px; }
   .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; contain: inline-size; min-width: 0; width: 100%; }
@@ -1839,58 +1841,139 @@ $("#main").addEventListener("submit", e => {
 });
 $("#main").addEventListener("change", e => { if (e.target.matches("input[data-act=import]") && e.target.files[0]) importTrades(e.target.files[0]); });
 window.addEventListener("hashchange", () => { const v = location.hash.slice(1).split("?")[0]; if (["slate", "college", "test", "trades", "record", "method"].includes(v) && v !== state.view) { if (v === "trades") state.results = null; setView(v); } });
-/* ---------- masthead: a starry sky in short seeded brushstrokes (the same picture on every visit) ---------- */
+/* ---------- masthead: a night game under the lights, in short seeded brushstrokes (the same picture on every visit) ---------- */
 function paintSky(cv, o = {}) {
   const W = o.w || cv.clientWidth, H = o.h || cv.clientHeight; if (!W || !H) return;
   const dpr = o.dpr || Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   let seed = o.seed || 18890618; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, "#15307a"); g0.addColorStop(1, "#0f1f4e");
-  c.fillStyle = g0; c.fillRect(0, 0, W, H);
-  const narrow = W < 640;   // phones: tuck the star into the top corner, clear of the title
-  const star = { x: W * (o.sx ?? (narrow ? .86 : .82)), y: H * (o.sy ?? (narrow ? .24 : .38)), r: o.sr ? o.sr * Math.min(W, H) : Math.min(H * (narrow ? .15 : .19), W * .16) };
-  const eddies = o.eddies || [{ x: W * .3, y: H * .4, k: 1, s: H * .5 }, { x: W * .56, y: H * .58, k: -.75, s: H * .42 }];
-  const flow = (x, y) => {
-    const a = Math.sin(x / Math.max(W, 2 * H) * 8 + y / H * 2.4) * .45 + Math.sin(y / H * 5.3 + 1) * .18;
-    let vx = Math.cos(a), vy = Math.sin(a) * .55;
-    for (const e of eddies) { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy) + 1, f = e.k * 2.4 * Math.exp(-d / e.s); vx += -dy / d * f; vy += dx / d * f; }
-    const dx = x - star.x, dy = y - star.y, d = Math.hypot(dx, dy) + 1, f = 3 * Math.exp(-d / (star.r * 2.3)); vx += -dy / d * f; vy += dx / d * f;
-    const m = Math.hypot(vx, vy) || 1; return [vx / m, vy / m];
+  const pick = a => a[rnd() * a.length | 0];
+  const lw = o.lw || 1, ln = o.len || 1;
+  const rim = H * (o.rim ?? .6), turf = H * (o.turf ?? .72);           // top of the stands, front edge of the stands
+  const bowl = x => rim - H * .07 * Math.pow((x / W - .5) * 2, 2);       // the stands rise toward both ends
+  const lights = o.lights || (W < 640 ? [{ x: .1, y: .2 }, { x: .9, y: .2 }] : [{ x: .09, y: .22 }, { x: .91, y: .2 }]);
+  const L = lights.map(p => ({ x: p.x * W, y: p.y * H, r: H * (p.r || .5) }));
+  const glow = (x, y) => L.reduce((g, l) => Math.max(g, 1 - Math.hypot(x - l.x, (y - l.y) * 1.3) / l.r), 0);
+  const stroke = (x, y, dx, dy, len, w, col, a) => {
+    c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = w * lw;
+    c.beginPath(); c.moveTo(x, y);
+    const n = 3; for (let k = 1; k <= n; k++) c.lineTo(x + dx * len * k / n + (rnd() - .5) * .8, y + dy * len * k / n + (rnd() - .5) * .8);
+    c.stroke();
   };
-  const blues = ["#183478", "#1f418f", "#2a52a6", "#3664b6", "#4a7bc6", "#6d97d6", "#9dbde6", "#c9dcf1"];
-  const golds = ["#f2c14e", "#f8d97f", "#e7aa2c", "#fbe8a6", "#d8961f"];
   c.lineCap = "round"; c.lineJoin = "round";
-  const n = Math.round(W * H / (o.density || 75));
-  for (let i = 0; i < n; i++) {
-    let x = rnd() * W, y = rnd() * H;
-    const ds = Math.hypot(x - star.x, y - star.y), nearStar = rnd() < 1.15 - ds / (star.r * (o.glow || 2.6));
-    const lift = Math.max(0, 1 - Math.abs(y / H - .45) * 1.8);          // lighter strokes along the swirling band
-    c.strokeStyle = nearStar ? golds[rnd() * golds.length | 0] : blues[Math.min(blues.length - 1, (rnd() * 4.2 + lift * rnd() * 4) | 0)];
-    c.globalAlpha = .55 + rnd() * .4; c.lineWidth = (o.lw || 1) * (1.5 + rnd() * 2.6);
-    const len = (o.len || 1) * (6 + rnd() * 10);
+
+  // sky: calm horizontal brushwork, warming to gold around the lights
+  const g0 = c.createLinearGradient(0, 0, 0, rim); g0.addColorStop(0, "#132b70"); g0.addColorStop(1, "#1d3c8a");
+  c.fillStyle = g0; c.fillRect(0, 0, W, H);
+  const blues = ["#17316f", "#1d3b82", "#244690", "#2c539f", "#3863ae", "#4d7bc2", "#6f97d3"];
+  const golds = ["#f2c14e", "#f8d97f", "#e7aa2c", "#fbe8a6"];
+  const eddies = [{ x: W * .34, y: rim * .45, k: .55, s: H * .38 }, { x: W * .63, y: rim * .35, k: -.45, s: H * .34 }];
+  const flow = (x, y) => {
+    let vx = 1, vy = Math.sin(x / W * 5 + y / H * 2.2) * .22;
+    for (const e of eddies) { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy) + 1, f = e.k * Math.exp(-d / e.s); vx += -dy / d * f; vy += dx / d * f; }
+    const m = Math.hypot(vx, vy); return [vx / m, vy / m];
+  };
+  const nSky = Math.round(W * rim / (o.density || 70) * .9);
+  for (let i = 0; i < nSky; i++) {
+    let x = rnd() * W, y = rnd() * bowl(x);
+    const gl = glow(x, y);
+    const col = rnd() < gl * 1.1 - .25 ? pick(golds) : blues[Math.min(blues.length - 1, (rnd() * 3.2 + gl * 3.5) | 0)];
+    c.strokeStyle = col; c.globalAlpha = .4 + rnd() * .4; c.lineWidth = (1.4 + rnd() * 2.2) * lw;
+    const len = ln * (9 + rnd() * 14);
     c.beginPath(); c.moveTo(x, y);
     for (let k = 0; k < 4; k++) { const [vx, vy] = flow(x, y); x += vx * len / 4; y += vy * len / 4; c.lineTo(x, y); }
     c.stroke();
   }
-  const halo = c.createRadialGradient(star.x, star.y, 0, star.x, star.y, star.r * 1.35);
-  halo.addColorStop(0, "rgba(255,244,196,.95)"); halo.addColorStop(.3, "rgba(242,193,78,.6)"); halo.addColorStop(1, "rgba(242,193,78,0)");
-  c.globalAlpha = 1; c.fillStyle = halo; c.beginPath(); c.arc(star.x, star.y, star.r * 1.35, 0, 7); c.fill();
-  for (let ring = 1; ring <= 3; ring++) {
-    const rr = star.r * (.3 + ring * .27), cnt = 9 + ring * 7;
-    for (let i = 0; i < cnt; i++) {
-      const a = i / cnt * 6.283 + rnd() * .25;
-      c.strokeStyle = golds[rnd() * golds.length | 0]; c.globalAlpha = .95 - ring * .17; c.lineWidth = (o.lw || 1) * (2.6 - ring * .45 + rnd() * .8);
-      c.beginPath(); c.arc(star.x, star.y, rr, a, a + .2 + rnd() * .2); c.stroke();
+
+  for (let i = 0, n = Math.round(W / 150); i < n; i++) {   // a few far stars, kept clear of the lights
+    const x = (.18 + rnd() * .64) * W, y = (.08 + rnd() * .3) * rim, r = (1.2 + rnd() * 1.6) * lw;
+    if (glow(x, y) > .05) continue;
+    const sg = c.createRadialGradient(x, y, 0, x, y, r * 4); sg.addColorStop(0, "rgba(251,232,166,.85)"); sg.addColorStop(1, "rgba(242,193,78,0)");
+    c.globalAlpha = 1; c.fillStyle = sg; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill();
+    c.fillStyle = "#fff3cf"; c.beginPath(); c.arc(x, y, r * .5, 0, 7); c.fill();
+  }
+
+  // light beams falling onto the field, then the haze around each bank of lamps
+  for (const l of L) {
+    const tx = W * .5 + (l.x - W * .5) * .25;
+    const beam = c.createLinearGradient(l.x, l.y, tx, turf + H * .1);
+    beam.addColorStop(0, "rgba(255,236,170,.30)"); beam.addColorStop(1, "rgba(255,236,170,0)");
+    c.globalAlpha = 1; c.fillStyle = beam; c.beginPath();
+    c.moveTo(l.x - H * .05, l.y); c.lineTo(l.x + H * .05, l.y); c.lineTo(tx + H * .9, H); c.lineTo(tx - H * .9, H); c.closePath(); c.fill();
+    const halo = c.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+    halo.addColorStop(0, "rgba(255,246,210,.9)"); halo.addColorStop(.18, "rgba(248,214,120,.55)"); halo.addColorStop(1, "rgba(242,193,78,0)");
+    c.fillStyle = halo; c.beginPath(); c.arc(l.x, l.y, l.r, 0, 7); c.fill();
+  }
+
+  // stands: a dark bowl with a lit rim and a scatter of phone lights
+  const standCols = ["#151a3d", "#1b2150", "#22285c", "#2a2a5e", "#1a2448"];
+  for (let i = 0, n = Math.round(W * (turf - rim + H * .07) / (o.density || 70) * 2.2); i < n; i++) {
+    const x = rnd() * W, top = bowl(x), y = top + rnd() * (turf - top);
+    stroke(x, y, 1, (rnd() - .5) * .15, ln * (5 + rnd() * 8), 1.6 + rnd() * 2.2, pick(standCols), .8 + rnd() * .2);
+  }
+  for (let x = 0; x < W; x += 3) {           // rim light
+    const y = bowl(x); c.globalAlpha = .55 + rnd() * .35; c.strokeStyle = pick(["#f8d97f", "#fbe8a6", "#e9c06a"]); c.lineWidth = 1.4 * lw;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3.4, bowl(x + 3.4)); c.stroke();
+  }
+  for (let i = 0, n = Math.round(W / 9); i < n; i++) {
+    const x = rnd() * W, y = bowl(x) + 3 + rnd() * (turf - bowl(x) - 5);
+    c.globalAlpha = .35 + rnd() * .5; c.fillStyle = pick(["#fbe8a6", "#ffffff", "#f2c14e", "#9dbde6"]);
+    c.beginPath(); c.arc(x, y, (.6 + rnd() * .7) * lw, 0, 7); c.fill();
+  }
+
+  // the field: mown stripes in green brushwork, yard lines running to a far vanishing point
+  const vp = { x: W * (o.vpx ?? .56), y: rim - H * 3.2 };
+  const lines = [], gap = W / (o.yards ?? (W < 640 ? 7 : 11));
+  for (let k = -2; k * gap < W * 1.3; k++) lines.push(k * gap - W * .05);   // x where each yard line meets the bottom edge
+  const xAt = (bx, y) => bx + (vp.x - bx) * (H - y) / (H - vp.y);           // that line's x at height y
+  const stripeOf = (x, y) => { let s = 0; for (const bx of lines) if (x > xAt(bx, y)) s++; return s; };
+  const greens = [["#1d5634", "#246440", "#2c7148", "#1a4c2f"], ["#2a6d44", "#337a4d", "#3b8655", "#2f7148"]];
+  c.globalAlpha = 1; c.fillStyle = "#1f5a37"; c.fillRect(0, turf, W, H - turf);
+  for (let i = 0, n = Math.round(W * (H - turf) / (o.density || 70) * 2.6); i < n; i++) {
+    const x = rnd() * W, y = turf + rnd() * (H - turf), gl = glow(x, y) * .5 + (1 - Math.abs(x / W - .5) * 1.2) * .25;
+    const set = greens[stripeOf(x, y) % 2];
+    stroke(x, y, 1, (rnd() - .5) * .12, ln * (5 + rnd() * 7), 1.5 + rnd() * 2, rnd() < gl * .5 ? "#4f9a63" : pick(set), .75 + rnd() * .25);
+  }
+  for (const bx of lines) {                 // chalk lines, painted in short dabs
+    for (let y = turf + 1; y < H; y += 3.2) {
+      const x = xAt(bx, y), x2 = xAt(bx, y + 3.6);
+      if (x < -4 || x > W + 4) continue;
+      c.globalAlpha = (.55 + rnd() * .35) * (x < W * .66 && y > H * .78 ? .55 : 1); c.strokeStyle = pick(["#efe9d2", "#f7f2df", "#dcd6be"]); c.lineWidth = (1.1 + (y - turf) / (H - turf) * 1.6) * lw;
+      c.beginPath(); c.moveTo(x + (rnd() - .5), y); c.lineTo(x2 + (rnd() - .5), y + 3.6); c.stroke();
     }
   }
-  c.globalAlpha = 1; c.fillStyle = "#fff6d8"; c.beginPath(); c.arc(star.x, star.y, star.r * .2, 0, 7); c.fill();
-  for (let i = 0; i < (o.small ?? Math.round(W / 220)); i++) {
-    const x = (.05 + rnd() * .62) * W, y = (.1 + rnd() * .3) * H, r = 1.6 + rnd() * 2.4;
-    const gl = c.createRadialGradient(x, y, 0, x, y, r * 4); gl.addColorStop(0, "rgba(251,232,166,.9)"); gl.addColorStop(1, "rgba(242,193,78,0)");
-    c.fillStyle = gl; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill();
-    c.fillStyle = "#fff3cf"; c.beginPath(); c.arc(x, y, r * .55, 0, 7); c.fill();
+  for (let x = 0, y = turf + H * .035; x < W; x += 4) {   // the sideline
+    c.globalAlpha = .6 + rnd() * .3; c.strokeStyle = pick(["#efe9d2", "#f7f2df", "#dcd6be"]); c.lineWidth = 1.5 * lw;
+    c.beginPath(); c.moveTo(x, y + (rnd() - .5) * .8); c.lineTo(x + 4.4, y + (rnd() - .5) * .8); c.stroke();
   }
+  const sh = c.createLinearGradient(0, turf, 0, turf + H * .08);   // the stands' shadow on the near grass
+  sh.addColorStop(0, "rgba(10,20,40,.45)"); sh.addColorStop(1, "rgba(10,20,40,0)");
+  c.globalAlpha = 1; c.fillStyle = sh; c.fillRect(0, turf, W, H * .08);
+
+  // light towers: a slim mast and a bank of lamps, ringed by short Van Gogh dabs
+  for (const l of L) {
+    const base = bowl(l.x), bw = H * .2, bh = H * .1;
+    c.globalAlpha = 1; c.strokeStyle = "#0f1838"; c.lineWidth = Math.max(1.6, H * .014) * lw;
+    c.beginPath(); c.moveTo(l.x, l.y + bh / 2); c.lineTo(l.x, base + 2); c.stroke();
+    c.fillStyle = "#111a3c"; c.fillRect(l.x - bw / 2 - 2, l.y - bh / 2 - 2, bw + 4, bh + 4);
+    const cols = 5, rows = 2;
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const x = l.x - bw / 2 + bw * (q + .5) / cols, y = l.y - bh / 2 + bh * (r + .5) / rows, rr = Math.min(bw / cols, bh / rows) * .42;
+      const lg = c.createRadialGradient(x, y, 0, x, y, rr * 3.2); lg.addColorStop(0, "rgba(255,250,228,1)"); lg.addColorStop(.35, "rgba(255,236,170,.7)"); lg.addColorStop(1, "rgba(255,226,140,0)");
+      c.fillStyle = lg; c.beginPath(); c.arc(x, y, rr * 3.2, 0, 7); c.fill();
+      c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill();
+    }
+    for (let ring = 1; ring <= 2; ring++) {
+      const rr = bw * (.62 + ring * .3), cnt = 10 + ring * 6;
+      for (let i = 0; i < cnt; i++) {
+        const a = i / cnt * 6.283 + rnd() * .3;
+        c.strokeStyle = pick(golds); c.globalAlpha = .7 - ring * .2; c.lineWidth = (2.2 - ring * .5 + rnd() * .6) * lw;
+        c.beginPath(); c.ellipse(l.x, l.y, rr, rr * .78, 0, a, a + .18 + rnd() * .18); c.stroke();
+      }
+    }
+  }
+  c.globalAlpha = 1;
 }
 (function sky() {
   const cv = document.getElementById("sky"); if (!cv) return;
